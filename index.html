@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello from the Web</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin: 0 auto 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 32px 20px;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .share-output {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .share-url {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .mini-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .mini-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="dot"></span>
+        <span>Live Example Site</span>
+      </div>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark mode</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="pill" id="live-badge">Live on the Web</div>
+        <h1 id="greeting-title">Hello, friend!</h1>
+        <p class="subtitle" id="greeting-message">
+          This is a live example webpage you can open from any computer or phone.
+          Try celebrating below or create a personalized link to send to someone.
+        </p>
+        <div class="actions">
+          <button class="btn-primary" id="celebrate-btn" type="button">
+            🎉 Celebrate (<span id="click-count">0</span>)
+          </button>
+          <button class="btn-secondary" id="copy-current-btn" type="button">
+            🔗 Copy Page Link
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Send a Personalized Link to a Friend</h2>
+        <p>
+          Fill in a name and note below to generate a custom URL. When your friend
+          opens that link, the greeting above updates automatically—no backend required.
+        </p>
+        <div class="form-grid">
+          <div>
+            <label for="friend-name">Friend's Name</label>
+            <input id="friend-name" type="text" placeholder="e.g. Alex" maxlength="40" />
+          </div>
+          <div>
+            <label for="friend-msg">Custom Note</label>
+            <input id="friend-msg" type="text" placeholder="e.g. Check out my first hosted page!" maxlength="140" />
+          </div>
+        </div>
+        <div class="share-output">
+          <span class="share-url" id="generated-url"></span>
+          <button class="copy-btn" id="copy-custom-btn" type="button">Copy Link</button>
+        </div>
+      </section>
+
+      <section class="info-grid">
+        <div class="mini-card">
+          <h3>Single HTML File</h3>
+          <p>Everything on this page—layout, theme toggle, and animations—lives in one clean <code>index.html</code>.</p>
+        </div>
+        <div class="mini-card">
+          <h3>Works Everywhere</h3>
+          <p>Responsive across desktop and mobile browsers, with light and dark themes built in.</p>
+        </div>
+        <div class="mini-card">
+          <h3>Easy to Replace</h3>
+          <p>Swap out <code>index.html</code> anytime with your own HTML and the live link updates automatically.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Local time in your browser: <span id="local-clock"></span>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Read URL parameters (?to=...&msg=...) for personalized greetings
+    const params = new URLSearchParams(window.location.search);
+    const toParam = params.get("to")?.trim();
+    const msgParam = params.get("msg")?.trim();
+
+    const titleEl = document.getElementById("greeting-title");
+    const msgEl = document.getElementById("greeting-message");
+    const nameInput = document.getElementById("friend-name");
+    const msgInput = document.getElementById("friend-msg");
+    const generatedUrlEl = document.getElementById("generated-url");
+
+    if (toParam) {
+      titleEl.textContent = `Hello, ${toParam}!`;
+      nameInput.value = toParam;
+    }
+    if (msgParam) {
+      msgEl.textContent = msgParam;
+      msgInput.value = msgParam;
+    }
+
+    function updateShareUrl() {
+      const url = new URL(window.location.href);
+      url.search = "";
+      const name = nameInput.value.trim();
+      const msg = msgInput.value.trim();
+      if (name) url.searchParams.set("to", name);
+      if (msg) url.searchParams.set("msg", msg);
+      generatedUrlEl.textContent = url.toString();
+
+      titleEl.textContent = name ? `Hello, ${name}!` : "Hello, friend!";
+      msgEl.textContent = msg
+        ? msg
+        : "This is a live example webpage you can open from any computer or phone. Try celebrating below or create a personalized link to send to someone.";
+    }
+
+    nameInput.addEventListener("input", updateShareUrl);
+    msgInput.addEventListener("input", updateShareUrl);
+    updateShareUrl();
+
+    // 2. Theme toggle
+    const themeBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("example-site-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light mode";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark mode";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("example-site-theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(savedTheme);
+
+    themeBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // 3. Copy buttons
+    async function copyText(text, button, originalLabel) {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "✓ Copied!";
+        setTimeout(() => { button.textContent = originalLabel; }, 1600);
+      } catch {
+        button.textContent = "Select & Copy";
+        setTimeout(() => { button.textContent = originalLabel; }, 1600);
+      }
+    }
+
+    document.getElementById("copy-current-btn").addEventListener("click", (e) => {
+      copyText(generatedUrlEl.textContent, e.currentTarget, "🔗 Copy Page Link");
+    });
+
+    document.getElementById("copy-custom-btn").addEventListener("click", (e) => {
+      copyText(generatedUrlEl.textContent, e.currentTarget, "Copy Link");
+    });
+
+    // 4. Local clock
+    const clockEl = document.getElementById("local-clock");
+    function updateClock() {
+      clockEl.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // 5. Confetti celebration
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const colors = ["#2563eb", "#22c55e", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4"];
+
+    function spawnConfetti() {
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 160,
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 11,
+          vy: Math.random() * -10 - 3,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.life > 0.02 && p.y < canvas.height + 20);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rotation += p.vr;
+        p.life -= 0.012;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      }
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animateConfetti);
+      } else {
+        animId = null;
+      }
+    }
+
+    const clickCountEl = document.getElementById("click-count");
+    let count = Number(localStorage.getItem("example-site-clicks") || "0");
+    clickCountEl.textContent = count;
+
+    document.getElementById("celebrate-btn").addEventListener("click", () => {
+      count += 1;
+      clickCountEl.textContent = count;
+      localStorage.setItem("example-site-clicks", String(count));
+      spawnConfetti();
+    });
+  </script>
+</body>
+</html>
